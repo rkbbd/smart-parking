@@ -14,6 +14,7 @@
                     <tr>
                         <th>No</th>
                         <th>Time</th>
+                        <th>Time</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -26,7 +27,7 @@
                                 @(item.i + 1)
                             </td>
                             <td>
-                                @item.value.AccessTime
+                                @item.value.AccessTimeBDT
                             </td>
                             <td>
                                 <a asp-action="EditRequestParking" asp-route-id="@item.value.Id"><img width="20px" src="/img/tick.png" /></a>
@@ -62,7 +63,7 @@
                                 @(item.i + 1)
                             </td>
                             <td>
-                                @item.value.AccessTime
+                                @item.value.AccessTimeBDT
                             </td>
                             <td>
                                 @if (!item.value.IsPaid)

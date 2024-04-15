@@ -8,22 +8,22 @@
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="form-group">
-        <lebel>Available space/car</lebel>
+        <lebel>Available space/car*</lebel>
         <input asp-for="TotalAvailableParking" class="form-control" placeholder="Enter total parking space/car" required />
         <span asp-validation-for="TotalAvailableParking" class="text-danger"></span>
     </div>
     <div class="form-group">
-        <lebel>Parking Charge/Hour</lebel>
+        <lebel>Parking Charge/Hour*</lebel>
         <input asp-for="FairPerParking" type="number" class="form-control" placeholder="Enter parking charge" required />
         <span asp-validation-for="FairPerParking" class="text-danger"></span>
     </div>
     <div class="form-group">
-        <lebel>Emergency Charge/Hour</lebel>
+        <lebel>Emergency Charge/Hour*</lebel>
         <input asp-for="EmergencyFairPerParking" type="number" class="form-control" placeholder="Enter parking charge" required />
         <span asp-validation-for="EmergencyFairPerParking" class="text-danger"></span>
     </div>
     <div class="form-group">
-        <lebel>Other Info</lebel>
+        <lebel>Other Info*</lebel>
         <textarea asp-for="Info" type="text" class="form-control" placeholder="Enter Location Info"></textarea>
         <span asp-validation-for="Info" class="text-danger"></span>
     </div>

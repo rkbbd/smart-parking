@@ -5,6 +5,7 @@ using NuGet.Protocol.Plugins;
 using SPSApps.Models;
 using SPSApps.Models.Parking;
 using SPSApps.Models.Register;
+using System;
 using System.Diagnostics;
 using System.Xml.Schema;
 
@@ -23,14 +24,38 @@ namespace SPSApps.Controllers
         public IActionResult Index()
         {
             var email = _session.GetString("email");
-
-            var allLocation = _context.Buildings.Where(f => f.Status == 1).ToList();//For map marking
-            var parkings = _context.RequestParkings.Where(f => f.RequestUserEmail == email && f.IsPaid == false).Take(3).ToList(); //show max 3 
-
             if (email == null)
             {
                 return RedirectToAction("Login", "Users", new { login = true });
             }
+
+            var allLocation = _context.Buildings.Where(f => f.Status == 1).ToList();//For map marking
+            TimeZoneInfo bdTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Bangladesh Standard Time");
+            var parkings = _context.RequestParkings
+            .Where(f => f.RequestUserEmail == email && f.IsPaid == false)
+            .Take(3)
+            .Select(m => new RequestParkingModelDTO()
+            {
+                AccessTime = m.AccessTime,
+                Fair = m.Fair,
+                Building = m.Building,
+                IsActive = m.IsActive,
+                BuildingId = m.BuildingId,
+                CreatedBy = m.CreatedBy,
+                CreatedDate = m.CreatedDate,
+                Hour = m.Hour,
+                Id = m.Id,
+                IsPaid = m.IsPaid,
+                RequestUserEmail = m.RequestUserEmail,
+                Status = m.Status,
+                durationHour = (DateTime.Now - m.AccessTime).Hours,
+                durationMinute = (DateTime.Now - m.AccessTime).Minutes,
+                AccessTimeBDT = TimeZoneInfo.ConvertTimeFromUtc(m.AccessTime, bdTimeZone), // Using the local variable
+                TotalFair = m.Fair * (DateTime.Now - m.AccessTime).Hours,
+            })
+            .ToList();//show max 3 
+
+           
             return View(new HomeDTO(email, allLocation, parkings));
         }
 
@@ -71,10 +96,47 @@ namespace SPSApps.Controllers
             var email = _session.GetString("email");
 
             var databaseEntity = _context.RequestParkings.Include(r => r.Building).Where(f => f.Building.email == email && f.IsActive == 0 && f.Status == 1).Take(5);
+            TimeZoneInfo bdTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Bangladesh Standard Time");
+            List<RequestParkingModelDTO> reqHistory = _context.RequestParkings.Include(r => r.Building).Where(f => f.Building.email == email && f.IsActive == 1 && f.Status == 1).Select(m => new RequestParkingModelDTO()
+            {
+                AccessTime = m.AccessTime,
+                Fair = m.Fair,
+                Building = m.Building,
+                IsActive = m.IsActive,
+                BuildingId = m.BuildingId,
+                CreatedBy = m.CreatedBy,
+                CreatedDate = m.CreatedDate,
+                Hour = m.Hour,
+                Id = m.Id,
+                IsPaid = m.IsPaid,
+                RequestUserEmail = m.RequestUserEmail,
+                Status = m.Status,
+                durationHour = (DateTime.Now - m.AccessTime).Hours,
+                durationMinute = (DateTime.Now - m.AccessTime).Minutes,
+                AccessTimeBDT = TimeZoneInfo.ConvertTimeFromUtc(m.AccessTime, bdTimeZone), // Using the local variable
+                TotalFair = m.Fair * (DateTime.Now - m.AccessTime).Hours,
+            }).ToList();
 
-            List<RequestParking> reqHistory = _context.RequestParkings.Include(r => r.Building).Where(f => f.Building.email == email && f.IsActive == 1 && f.Status == 1).ToList();
+            List<RequestParkingModelDTO> data = await databaseEntity.Select(m => new RequestParkingModelDTO()
+            {
+                AccessTime = m.AccessTime,
+                Fair = m.Fair,
+                Building = m.Building,
+                IsActive = m.IsActive,
+                BuildingId = m.BuildingId,
+                CreatedBy = m.CreatedBy,
+                CreatedDate = m.CreatedDate,
+                Hour = m.Hour,
+                Id = m.Id,
+                IsPaid = m.IsPaid,
+                RequestUserEmail = m.RequestUserEmail,
+                Status = m.Status,
+                durationHour = (DateTime.Now - m.AccessTime).Hours,
+                durationMinute = (DateTime.Now - m.AccessTime).Minutes,
+                AccessTimeBDT = TimeZoneInfo.ConvertTimeFromUtc(m.AccessTime, bdTimeZone), // Using the local variable
+                TotalFair = m.Fair * (DateTime.Now - m.AccessTime).Hours,
+            }).ToListAsync();
 
-            List<RequestParking> data = await databaseEntity.ToListAsync();
 
             return View(new RequestParkingDTO(data, reqHistory));
         }
