@@ -154,8 +154,8 @@
                             <thead>
                                 <tr>
                                     <th>Request Time</th>
-                                    <th>Duration</th>
-                                    <th>Total Cost</th>
+                                        <th>Duration</th>
+                                        <th>Total Cost</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -166,37 +166,31 @@
                                         <td>
                                             @item.value.AccessTimeBDT 
                                         </td>
-                                        <td>
-                                            @item.value.durationHour : @item.value.durationMinute
-                                        </td>
-                                        <td>@item.value.TotalFair</td>
-                                       @*  <td>@if(item.value.AccessTime < TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")))
-                                            {
-                                                @((TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")) - item.value.AccessTime).Hours + " :" + (TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")) - item.value.AccessTime).Minutes)
-                                            }
-                                            else
-                                            {
-                                             <span>--</span>
-                                            }
-
-                                        </td>
-                                        <td>
-                                            @if (item.value.AccessTime < TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")))
-                                            {
-                                                @(item.value.Fair * ((TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")) - item.value.AccessTime).Hours))
-                                            }else{
-                                                <span>--</span>
-                                            }
-                                        </td> *@
+                                        @if (item.value.IsActive == 0)
+                                        {
+                                            <td>pending...</td>
+                                            <td>---</td>
+                                        }
+                                        else
+                                        {
+                                            <td>
+                                                @item.value.durationHour : @item.value.durationMinute
+                                            </td>
+                                            <td>@item.value.TotalFair</td>
+                                        }
                                         <td>
                                             <a asp-action="CompleteParking" asp-route-id="@item.value.Id">
-                                                <span>Leave</span>
-                                              @*   @if (item.value.AccessTime < TimeZoneInfo.ConvertTime(DateTime.Now, TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka")))
-                                                {
-                                                    <span>Leave</span>
-                                                }else{
-                                                    <span></span>
-                                                } *@
+                                               
+                                                    @if (item.value.IsActive == 0)
+                                                    {
+                                                    <span>
+                                                        cancel
+                                                    </span>
+                                                    }
+                                                    else
+                                                    {
+                                                   <span>Leave </span>                                                                 
+                                               }
                                             </a>
                                         </td>
 

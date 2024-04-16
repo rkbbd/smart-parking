@@ -48,10 +48,10 @@ namespace SPSApps.Controllers
                 IsPaid = m.IsPaid,
                 RequestUserEmail = m.RequestUserEmail,
                 Status = m.Status,
-                durationHour = (DateTime.Now - m.AccessTime).Hours,
-                durationMinute = (DateTime.Now - m.AccessTime).Minutes,
+                durationHour = (DateTime.Now - m.AccessTime).Hours < 0 ? 0 : (DateTime.Now - m.AccessTime).Hours,
+                durationMinute = (DateTime.Now - m.AccessTime).Minutes < 0 ? 0 : (DateTime.Now - m.AccessTime).Minutes,
                 AccessTimeBDT = TimeZoneInfo.ConvertTimeFromUtc(m.AccessTime, bdTimeZone), // Using the local variable
-                TotalFair = m.Fair * (DateTime.Now - m.AccessTime).Hours,
+                TotalFair = (m.Fair * (DateTime.Now - m.AccessTime).Hours) < 0 ? 0 : m.Fair * (DateTime.Now - m.AccessTime).Hours,
             })
             .ToList();//show max 3 
 
@@ -153,6 +153,7 @@ namespace SPSApps.Controllers
 
             var building = await _context.RequestParkings.FindAsync(id);
             building.IsActive = 1;
+            building.AccessTime = DateTime.Now;
             _context.Update(building);
             _context.SaveChanges();
 
@@ -168,7 +169,14 @@ namespace SPSApps.Controllers
 
             var building = await _context.RequestParkings.FindAsync(id);
             building.IsPaid = true;
-            _context.Update(building);
+            if(building.IsActive == 0)
+            {
+                _context.Remove(building);
+            }
+            else
+            {
+                _context.Update(building);
+            }
             _context.SaveChanges();
 
             return RedirectToAction("Index");
@@ -183,8 +191,8 @@ namespace SPSApps.Controllers
             }
 
             var building = await _context.RequestParkings.FindAsync(id);
-            building.Status = 2;
-            _context.Update(building);
+            //building.Status = 2;
+            _context.Remove(building);
             _context.SaveChanges();
             if (building == null)
             {
@@ -225,7 +233,7 @@ namespace SPSApps.Controllers
                 AccessTime = parkingRequest.IsAvailable == 1 ?  DateTime.Now : DateTime.Now.AddMinutes(parkingRequest.WaitingTime),
                 IsActive = parkingRequest.IsEmergency,
                 BuildingId = allLocation.Id,
-                Fair = allLocation.FairPerParking,
+                Fair = parkingRequest.IsEmergency == 1 ? allLocation.EmergencyFairPerParking : allLocation.FairPerParking,
                 Hour = parkingRequest.Hour > 0 ? parkingRequest.Hour : 1,
                 RequestUserEmail = email,
                 Status = 1
